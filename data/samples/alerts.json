@@ -36,17 +36,41 @@
   "records": {
     "location": [
       {
-        "locationName": "嘉義縣",
-        "geocode": 10010,
+        "locationName": "桃園市",
+        "geocode": 68,
         "hazardConditions": {
-          "hazards": []
+          "hazards": [
+            {
+              "info": {
+                "language": "zh-TW",
+                "phenomena": "陸上強風",
+                "significance": "特報"
+              },
+              "validTime": {
+                "startTime": "2026-11-29 10:30:00",
+                "endTime": "2026-11-30 23:00:00"
+              }
+            }
+          ]
         }
       },
       {
-        "locationName": "臺北市",
-        "geocode": 63,
+        "locationName": "澎湖縣",
+        "geocode": 10016,
         "hazardConditions": {
-          "hazards": []
+          "hazards": [
+            {
+              "info": {
+                "language": "zh-TW",
+                "phenomena": "陸上強風",
+                "significance": "特報"
+              },
+              "validTime": {
+                "startTime": "2026-11-29 10:30:00",
+                "endTime": "2026-11-30 23:00:00"
+              }
+            }
+          ]
         }
       }
     ]
