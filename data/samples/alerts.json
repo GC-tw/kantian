@@ -36,41 +36,17 @@
   "records": {
     "location": [
       {
-        "locationName": "高雄市",
-        "geocode": 64,
+        "locationName": "桃園市",
+        "geocode": 68,
         "hazardConditions": {
-          "hazards": [
-            {
-              "info": {
-                "language": "zh-TW",
-                "phenomena": "陸上強風",
-                "significance": "特報"
-              },
-              "validTime": {
-                "startTime": "2026-12-05 16:32:00",
-                "endTime": "2026-12-06 19:00:00"
-              }
-            }
-          ]
+          "hazards": []
         }
       },
       {
         "locationName": "連江縣",
         "geocode": 9007,
         "hazardConditions": {
-          "hazards": [
-            {
-              "info": {
-                "language": "zh-TW",
-                "phenomena": "陸上強風",
-                "significance": "特報"
-              },
-              "validTime": {
-                "startTime": "2026-12-05 16:32:00",
-                "endTime": "2026-12-06 19:00:00"
-              }
-            }
-          ]
+          "hazards": []
         }
       }
     ]
