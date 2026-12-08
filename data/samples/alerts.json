@@ -36,8 +36,15 @@
   "records": {
     "location": [
       {
-        "locationName": "彰化縣",
-        "geocode": 10007,
+        "locationName": "基隆市",
+        "geocode": 10017,
+        "hazardConditions": {
+          "hazards": []
+        }
+      },
+      {
+        "locationName": "澎湖縣",
+        "geocode": 10016,
         "hazardConditions": {
           "hazards": [
             {
@@ -47,18 +54,11 @@
                 "significance": "特報"
               },
               "validTime": {
-                "startTime": "2026-12-08 14:00:00",
+                "startTime": "2026-12-08 23:00:00",
                 "endTime": "2026-12-09 23:00:00"
               }
             }
           ]
-        }
-      },
-      {
-        "locationName": "屏東縣",
-        "geocode": 10013,
-        "hazardConditions": {
-          "hazards": []
         }
       }
     ]
