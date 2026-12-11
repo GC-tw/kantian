@@ -36,8 +36,15 @@
   "records": {
     "location": [
       {
-        "locationName": "新竹縣",
-        "geocode": 10004,
+        "locationName": "臺北市",
+        "geocode": 63,
+        "hazardConditions": {
+          "hazards": []
+        }
+      },
+      {
+        "locationName": "嘉義縣",
+        "geocode": 10010,
         "hazardConditions": {
           "hazards": [
             {
@@ -47,27 +54,8 @@
                 "significance": "特報"
               },
               "validTime": {
-                "startTime": "2026-12-10 04:26:00",
-                "endTime": "2026-12-10 23:00:00"
-              }
-            }
-          ]
-        }
-      },
-      {
-        "locationName": "基隆市",
-        "geocode": 10017,
-        "hazardConditions": {
-          "hazards": [
-            {
-              "info": {
-                "language": "zh-TW",
-                "phenomena": "大雨",
-                "significance": "特報"
-              },
-              "validTime": {
-                "startTime": "2026-12-10 04:26:00",
-                "endTime": "2026-12-11 00:00:00"
+                "startTime": "2026-12-11 10:23:00",
+                "endTime": "2026-12-12 23:00:00"
               }
             }
           ]
