@@ -1,13 +1,20 @@
-# 看天爬山：自動抓資料、更新網站（2026-10-22 使用者決定）
-# 平常每 3 小時一次（台灣 00:07、03:07…21:07，包含氣象署約 05:30、11:30、17:30、23:30 發布後的那一次）；
-# 有颱風警報或豪雨、大雨特報時，其他整點也更新（等於每小時）。以下時間為 UTC（台灣時間減 8 小時）
+# 看天爬山：自動抓資料、更新網站（2026-10-22 使用者決定；2026-12-16 改用外部定時服務啟動）
+# 每小時第 7 分啟動一次，由 check 決定要不要更新：
+#   平常每 3 小時一次（台灣 00、03、06…21 時起的每一段各更新一次，包含氣象署約 05:30、11:30、17:30、23:30 發布後的那一次）；
+#   有颱風警報或豪雨、大雨特報時每小時一次；上一次失敗或漏掉時，下一次啟動自動補上。
+# 主要由外部定時服務以 mode=auto 啟動；GitHub 自己的排程常延遲或略過，留著當備援。
 name: 更新天氣資料
 
 on:
   schedule:
-    - cron: '7 1-22/3 * * *'                                # 台灣 09:07、12:07…06:07（每 3 小時，一定更新）
-    - cron: '7 0,2,3,5,6,8,9,11,12,14,15,17,18,20,21,23 * * *'   # 其他整點：只在有特報時更新
-  workflow_dispatch: {}    # 也可以在 GitHub 上手動按「Run workflow」（會重新抓資料）
+    - cron: '7 * * * *'      # 備援：每小時第 7 分（GitHub 常延遲或略過）
+  workflow_dispatch:         # 手動按「Run workflow」：一定重新抓資料；外部定時服務：mode=auto，由 check 決定
+    inputs:
+      mode:
+        description: 'force＝一定更新；auto＝需要時才更新（外部定時服務用）'
+        type: choice
+        options: [force, auto]
+        default: force
   push:                    # 只改網頁時：沿用網站上最新的天氣資料（較快）；改到山岳資料或抓資料程式時：自動重新抓資料
     branches: [main]
     paths: ['site/**', 'scripts/**', 'data/mountains.json']
@@ -22,7 +29,7 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  # 其他整點的排程：看最近一次的執行紀錄，有颱風警報或豪雨、大雨特報（還沒過期）才更新
+  # 判斷這次要不要更新（規則在 .github/check-update.mjs）；手動與 push 一律更新
   check:
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -31,23 +38,16 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          sparse-checkout: data/last-run.json
+          ref: ${{ github.ref }}     # 排隊等候時 main 可能已經往前，讀最新的執行紀錄
+          sparse-checkout: |
+            data/last-run.json
+            .github/check-update.mjs
           sparse-checkout-cone-mode: false
       - id: c
-        run: |
-          if [ "${{ github.event_name }}" != "schedule" ] || [ "${{ github.event.schedule }}" = "7 1-22/3 * * *" ]; then
-            echo "go=true" >> "$GITHUB_OUTPUT"; echo "每 3 小時的更新"; exit 0
-          fi
-          node -e "
-            let r = {}; try { r = require('./data/last-run.json'); } catch {}
-            const s = r.summary || {}, now = Date.now();
-            const al = (s.alerts || []).filter(a => /颱風|豪雨|大雨/.test(a.type) && (a.end == null || a.end > now));
-            const ty = (s.typhoons || []).some(t => t.warn);
-            const failed = r.ok !== true;   // 上一次失敗（例如氣象署連線逾時）時紀錄是空的，也照常更新＝下個整點自動重試（2026-10-22）
-            const go = al.length > 0 || ty || failed;
-            console.log(failed ? '上一次更新失敗，這次重試' : go ? '有特報，這次更新：' + [...new Set(al.map(a => a.type))].join('、') + (ty ? '（颱風警報）' : '') : '沒有特報，這次略過');
-            require('fs').appendFileSync(process.env.GITHUB_OUTPUT, 'go=' + go + '\\n');
-          "
+        env:
+          FORCE: ${{ github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.mode != 'auto') }}
+          SITE: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}
+        run: node .github/check-update.mjs
   update:
     needs: check
     if: needs.check.outputs.go == 'true'
@@ -55,7 +55,7 @@ jobs:
     timeout-minutes: 20       # 最多 20 分鐘，避免卡住
     environment:
       name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
+      url: ${{ steps.deploy.outputs.page_url || steps.deploy2.outputs.page_url || steps.deploy3.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -156,8 +156,30 @@ jobs:
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist
+      # 部署失敗自動再試（2026-12-16 使用者選「乙」）：GitHub 偶爾讀不到剛上傳的網頁檔。
+      # 第 2 次：等 30 秒，用同一份檔案再試。第 3 次：換名稱重新上傳再試（同名的檔案有兩份也會失敗）。
+      # 前兩次失敗不算整次失敗，第 3 次仍失敗才會寄通知信。
       - id: deploy
         uses: actions/deploy-pages@v5
+        continue-on-error: true
+      - name: 部署失敗，等 30 秒再試
+        if: steps.deploy.outcome == 'failure'
+        run: sleep 30
+      - id: deploy2
+        if: steps.deploy.outcome == 'failure'
+        uses: actions/deploy-pages@v5
+        continue-on-error: true
+      - name: 第 2 次也失敗，換名稱重新上傳
+        if: steps.deploy2.outcome == 'failure'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          name: github-pages-retry-${{ github.run_attempt }}
+          path: dist
+      - id: deploy3
+        if: steps.deploy2.outcome == 'failure'
+        uses: actions/deploy-pages@v5
+        with:
+          artifact_name: github-pages-retry-${{ github.run_attempt }}
       # 部分失敗也通知（2026-10-21 使用者決定）：網站照常更新後，如果這次抓資料有警告（例如某縣市資料沒抓到），
       # 讓這次執行顯示失敗（紅色叉叉），GitHub 就會寄通知信給你；警告內容寫在執行紀錄與 data/last-run.json
       - name: 檢查有沒有部分失敗（有就寄通知信）
