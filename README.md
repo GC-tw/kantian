@@ -2,7 +2,7 @@
 
 看天氣，找出適合造訪的山。依交通部中央氣象署預報，比較 235 座山（百岳、小百岳、其他山岳）的天氣燈號。
 
-網站每 3 小時（台灣時間 00:07、03:07…21:07）自動抓資料、更新網頁；有颱風警報或豪雨、大雨特報時改為每小時。不需要手動操作。
+網站每 3 小時（台灣時間 00、03…21 時起的每一段各一次）自動抓資料、更新網頁；有颱風警報或豪雨、大雨特報時改為每小時。不需要手動操作。
 
 ---
 
@@ -45,7 +45,8 @@
 | `scripts/fetch.mjs` | 抓氣象署資料、整理成 `forecast.json` |
 | `scripts/build.mjs` | 組合網頁 `index.html` |
 | `site/` | 網頁本體（版面與程式；`beaufort.mjs` 是和抓資料程式共用的風級表） |
-| `.github/workflows/update.yml` | 自動排程 |
+| `.github/workflows/update.yml` | 自動排程與部署（每小時啟動，由外部定時服務 cron-job.org 或 GitHub 排程） |
+| `.github/check-update.mjs` | 判斷這次啟動要不要更新 |
 | `test/` | 測試資料與網頁測試（`quick.mjs` 快速檢查、`page.test.js` 完整測試） |
 | `docs/CHANGELOG.md` | 過去的完成紀錄（只供查歷史） |
 | `AGENTS.md` | 交接文件（唯一正確版本）；`CLAUDE.md` 指向它 |
