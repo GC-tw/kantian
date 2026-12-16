@@ -36,41 +36,17 @@
   "records": {
     "location": [
       {
-        "locationName": "臺中市",
-        "geocode": 66,
+        "locationName": "花蓮縣",
+        "geocode": 10015,
         "hazardConditions": {
-          "hazards": [
-            {
-              "info": {
-                "language": "zh-TW",
-                "phenomena": "陸上強風",
-                "significance": "特報"
-              },
-              "validTime": {
-                "startTime": "2026-12-16 22:40:00",
-                "endTime": "2026-12-17 23:00:00"
-              }
-            }
-          ]
+          "hazards": []
         }
       },
       {
-        "locationName": "屏東縣",
-        "geocode": 10013,
+        "locationName": "嘉義縣",
+        "geocode": 10010,
         "hazardConditions": {
-          "hazards": [
-            {
-              "info": {
-                "language": "zh-TW",
-                "phenomena": "陸上強風",
-                "significance": "特報"
-              },
-              "validTime": {
-                "startTime": "2026-12-16 22:40:00",
-                "endTime": "2026-12-17 23:00:00"
-              }
-            }
-          ]
+          "hazards": []
         }
       }
     ]
