@@ -36,8 +36,15 @@
   "records": {
     "location": [
       {
-        "locationName": "桃園市",
-        "geocode": 68,
+        "locationName": "新北市",
+        "geocode": 65,
+        "hazardConditions": {
+          "hazards": []
+        }
+      },
+      {
+        "locationName": "新竹縣",
+        "geocode": 10004,
         "hazardConditions": {
           "hazards": [
             {
@@ -47,18 +54,11 @@
                 "significance": "特報"
               },
               "validTime": {
-                "startTime": "2026-12-15 22:26:00",
-                "endTime": "2026-12-16 23:00:00"
+                "startTime": "2026-12-16 10:27:00",
+                "endTime": "2026-12-17 23:00:00"
               }
             }
           ]
-        }
-      },
-      {
-        "locationName": "臺北市",
-        "geocode": 63,
-        "hazardConditions": {
-          "hazards": []
         }
       }
     ]
