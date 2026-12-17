@@ -36,13 +36,6 @@
   "records": {
     "location": [
       {
-        "locationName": "嘉義市",
-        "geocode": 10020,
-        "hazardConditions": {
-          "hazards": []
-        }
-      },
-      {
         "locationName": "苗栗縣",
         "geocode": 10005,
         "hazardConditions": {
@@ -50,26 +43,22 @@
             {
               "info": {
                 "language": "zh-TW",
-                "phenomena": "濃霧",
-                "significance": "特報"
-              },
-              "validTime": {
-                "startTime": "2026-12-17 18:33:00",
-                "endTime": "2026-12-17 21:00:00"
-              }
-            },
-            {
-              "info": {
-                "language": "zh-TW",
                 "phenomena": "陸上強風",
                 "significance": "特報"
               },
               "validTime": {
-                "startTime": "2026-12-17 16:26:00",
+                "startTime": "2026-12-18 04:40:00",
                 "endTime": "2026-12-18 23:00:00"
               }
             }
           ]
+        }
+      },
+      {
+        "locationName": "新竹市",
+        "geocode": 10018,
+        "hazardConditions": {
+          "hazards": []
         }
       }
     ]
