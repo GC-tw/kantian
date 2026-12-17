@@ -36,17 +36,52 @@
   "records": {
     "location": [
       {
-        "locationName": "花蓮縣",
-        "geocode": 10015,
+        "locationName": "新北市",
+        "geocode": 65,
         "hazardConditions": {
-          "hazards": []
+          "hazards": [
+            {
+              "info": {
+                "language": "zh-TW",
+                "phenomena": "大雨",
+                "significance": "特報"
+              },
+              "validTime": {
+                "startTime": "2026-12-17 11:29:00",
+                "endTime": "2026-12-17 23:00:00"
+              }
+            },
+            {
+              "info": {
+                "language": "zh-TW",
+                "phenomena": "陸上強風",
+                "significance": "特報"
+              },
+              "validTime": {
+                "startTime": "2026-12-17 10:26:00",
+                "endTime": "2026-12-18 23:00:00"
+              }
+            }
+          ]
         }
       },
       {
-        "locationName": "嘉義縣",
-        "geocode": 10010,
+        "locationName": "桃園市",
+        "geocode": 68,
         "hazardConditions": {
-          "hazards": []
+          "hazards": [
+            {
+              "info": {
+                "language": "zh-TW",
+                "phenomena": "陸上強風",
+                "significance": "特報"
+              },
+              "validTime": {
+                "startTime": "2026-12-17 10:26:00",
+                "endTime": "2026-12-18 23:00:00"
+              }
+            }
+          ]
         }
       }
     ]
