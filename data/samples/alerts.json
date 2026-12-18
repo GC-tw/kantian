@@ -36,17 +36,41 @@
   "records": {
     "location": [
       {
-        "locationName": "金門縣",
-        "geocode": 9020,
+        "locationName": "臺中市",
+        "geocode": 66,
         "hazardConditions": {
-          "hazards": []
+          "hazards": [
+            {
+              "info": {
+                "language": "zh-TW",
+                "phenomena": "陸上強風",
+                "significance": "特報"
+              },
+              "validTime": {
+                "startTime": "2026-12-18 23:00:00",
+                "endTime": "2026-12-19 23:00:00"
+              }
+            }
+          ]
         }
       },
       {
-        "locationName": "嘉義市",
-        "geocode": 10020,
+        "locationName": "彰化縣",
+        "geocode": 10007,
         "hazardConditions": {
-          "hazards": []
+          "hazards": [
+            {
+              "info": {
+                "language": "zh-TW",
+                "phenomena": "陸上強風",
+                "significance": "特報"
+              },
+              "validTime": {
+                "startTime": "2026-12-18 23:00:00",
+                "endTime": "2026-12-19 23:00:00"
+              }
+            }
+          ]
         }
       }
     ]
