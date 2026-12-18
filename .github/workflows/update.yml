@@ -80,12 +80,17 @@ jobs:
           else
             echo "ok=false" >> "$GITHUB_OUTPUT"; echo "無法沿用，改為重新抓取"
           fi
+      # 氣象署暫時連不上時（2026-12-18 使用者選「丙」）：自動更新時連續 3 次以內只記下來、略過後面的步驟、不寄信；
+      # 第 3 次仍連不上才失敗寄信。手動執行與 push 照常失敗。規則在 fetch.mjs 最後面。
       - name: 抓取氣象署資料
+        id: fetch
         if: steps.reuse.outputs.ok != 'true'
         env:
           CWA_API_KEY: ${{ secrets.CWA_API_KEY }}
+          QUIET_UNREACHABLE: ${{ github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.mode == 'auto') }}
         run: node scripts/fetch.mjs --out dist/forecast.json
       - name: 產生網頁
+        if: steps.fetch.outputs.skip != 'true'
         run: node scripts/build.mjs
       - name: 存回資料集代碼與格式樣本（只在有變動時，抓取失敗也會存）
         if: always() && steps.reuse.outputs.ok != 'true'
@@ -153,13 +158,16 @@ jobs:
       # 不使用 enablement：這個選項不能用工作流程自帶的 GITHUB_TOKEN（開 Pages 要另外的管理權限）。
       # Pages 要在專案 Settings → Pages → Source 選 GitHub Actions，手動開一次。
       - uses: actions/configure-pages@v6
+        if: steps.fetch.outputs.skip != 'true'
       - uses: actions/upload-pages-artifact@v5
+        if: steps.fetch.outputs.skip != 'true'
         with:
           path: dist
       # 部署失敗自動再試（2026-12-16 使用者選「乙」）：GitHub 偶爾讀不到剛上傳的網頁檔。
       # 第 2 次：等 30 秒，用同一份檔案再試。第 3 次：換名稱重新上傳再試（同名的檔案有兩份也會失敗）。
       # 前兩次失敗不算整次失敗，第 3 次仍失敗才會寄通知信。
       - id: deploy
+        if: steps.fetch.outputs.skip != 'true'
         uses: actions/deploy-pages@v5
         continue-on-error: true
       - name: 部署失敗，等 30 秒再試
@@ -183,6 +191,6 @@ jobs:
       # 部分失敗也通知（2026-10-21 使用者決定）：網站照常更新後，如果這次抓資料有警告（例如某縣市資料沒抓到），
       # 讓這次執行顯示失敗（紅色叉叉），GitHub 就會寄通知信給你；警告內容寫在執行紀錄與 data/last-run.json
       - name: 檢查有沒有部分失敗（有就寄通知信）
-        if: steps.reuse.outputs.ok != 'true'
+        if: steps.reuse.outputs.ok != 'true' && steps.fetch.outputs.skip != 'true'
         run: |
           node -e "const r=require('./data/last-run.json'); const w=r.warnings||[]; w.forEach(m=>console.log('::error::'+m)); if(w.length){console.log('網站已更新，但有 '+w.length+' 則警告'); process.exit(1)}"

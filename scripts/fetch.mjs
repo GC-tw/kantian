@@ -24,7 +24,7 @@ const TOWN_COUNTY = {'宜蘭縣':1,'桃園市':5,'新竹縣':9,'苗栗縣':13,'�
 const ALERT_ID = 'W-C0033-001';   // 天氣警特報：各縣市目前生效中的特報
 
 // ---------- 連線 ----------
-async function getDataset(id, params = {}, {tries = 3, timeout = 60000} = {}){
+async function getDataset(id, params = {}, {tries = 3, timeout = 60000, wait = 3000} = {}){
   if (FIXTURES){
     const f = path.join(FIXTURES, id + '.json');
     if (!fs.existsSync(f)) throw new Error('沒有測試檔 ' + id);
@@ -32,14 +32,14 @@ async function getDataset(id, params = {}, {tries = 3, timeout = 60000} = {}){
   }
   if (!KEY) throw new Error('缺少 CWA_API_KEY（請在 GitHub 的 Secrets 設定氣象署授權碼）');
   const q = new URLSearchParams({Authorization: KEY, format: 'JSON', ...params});
-  try{ return await getUrl(API + id + '?' + q, id, tries, timeout); }
+  try{ return await getUrl(API + id + '?' + q, id, tries, timeout, wait); }
   catch(e){
     if (Object.keys(params).length || !/HTTP 404|回應失敗|resource/i.test(e.message)) throw e;
-    try{ return await getUrl(FILE_API + id + '?' + q, id, tries, timeout); }   // datastore 沒有這個資料集 → 改試檔案下載
+    try{ return await getUrl(FILE_API + id + '?' + q, id, tries, timeout, wait); }   // datastore 沒有這個資料集 → 改試檔案下載
     catch(e2){ throw new Error(e.message + '；檔案下載：' + e2.message.replace(id + ' 連線失敗：', '')); }
   }
 }
-async function getUrl(url, id, tries, timeout){
+async function getUrl(url, id, tries, timeout, wait = 3000){
   for (let i = 1; i <= tries; i++){
     try{
       const r = await fetch(url, {signal: AbortSignal.timeout(timeout)});
@@ -49,10 +49,13 @@ async function getUrl(url, id, tries, timeout){
       return j;
     }catch(e){
       if (i === tries) throw new Error(id + ' 連線失敗：' + e.message + (e.cause ? '（' + (e.cause.code || e.cause.message) + '）' : ''));
-      await new Promise(r => setTimeout(r, 3000 * i));
+      await new Promise(r => setTimeout(r, wait * i));
     }
   }
 }
+
+// 是不是「氣象署暫時連不上」（連線逾時、網路錯誤、氣象署主機 5xx），而不是授權碼或資料格式的問題（2026-12-18）
+const isUnreachable = e => /fetch failed|UND_ERR|ECONN|ETIMEDOUT|ENOTFOUND|EAI_AGAIN|ENETUNREACH|EHOSTUNREACH|socket|timeout|aborted|HTTP 5\d\d/i.test(String(e?.message || '') + ' ' + String(e?.cause?.code || ''));
 
 // ---------- 通用工具：同時支援氣象署新舊兩種 JSON 格式 ----------
 const pick = (o, ...ks) => { if (!o) return undefined; for (const k of ks){ if (o[k] !== undefined) return o[k]; const f = Object.keys(o).find(x => x.toLowerCase() === k.toLowerCase()); if (f) return o[f]; } };
@@ -246,8 +249,12 @@ async function main(){
 
   // 0. 先確認授權碼可以用（36 小時縣市預報，資料量小）
   if (!FIXTURES){
-    try{ await getDataset('F-C0032-001', {}, {tries: 2, timeout: 30000}); }
-    catch(e){ throw new Error('無法用授權碼取得氣象署資料（' + e.message + '）。請確認 GitHub Secrets 裡的 CWA_API_KEY 是否正確。'); }
+    // 2026-12-18：由 2 次改 4 次、間隔 10／20／30 秒（氣象署偶爾連線逾時）；連不上和授權碼錯誤分開寫
+    try{ await getDataset('F-C0032-001', {}, {tries: 4, timeout: 30000, wait: 10000}); }
+    catch(e){
+      if (isUnreachable(e)) throw new Error('氣象署暫時連不上（' + e.message + '），授權碼應該沒問題，稍後會自動再試。');
+      throw new Error('無法用授權碼取得氣象署資料（' + e.message + '）。請確認 GitHub Secrets 裡的 CWA_API_KEY 是否正確。');
+    }
   }
 
   // 1. 登山預報
@@ -390,5 +397,26 @@ function logWx(points, alerts){
   fs.writeFileSync(file, JSON.stringify(log, null, 1));
 }
 // 每次執行結果寫進 data/last-run.json（會存回 GitHub），方便從專案直接看到成功或失敗原因
-const record = (ok, error) => { if (FIXTURES) return; fs.writeFileSync(path.join(ROOT, 'data/last-run.json'), JSON.stringify({time: new Date().toISOString(), ok, error: error || null, cause: error ? String(errCause || '') : null, warnings, summary}, null, 2)); };
-main().then(() => record(true)).catch(e => { errCause = e.cause?.code || e.cause?.message || ''; console.error('✖ ' + e.message, errCause); record(false, e.message); process.exit(1); });
+// kind／streak（2026-12-18）：氣象署連不上時寫 kind 'unreachable'，streak 是連續連不上的次數
+const RUN_FILE = path.join(ROOT, 'data/last-run.json');
+const record = (ok, error, extra = {}) => { if (FIXTURES) return; fs.writeFileSync(RUN_FILE, JSON.stringify({time: new Date().toISOString(), ok, error: error || null, cause: error ? String(errCause || '') : null, ...extra, warnings, summary}, null, 2)); };
+// 氣象署連不上時先不寄信（2026-12-18 使用者選「丙」）：自動更新（排程、外部定時服務）時，
+// 連續 QUIET_MAX 次以內只記下來、這次略過（執行顯示成功，不寄信），下一次啟動會再試；
+// 連續第 QUIET_MAX 次仍連不上才算失敗、寄通知信。手動執行與修改程式時照常失敗。
+const QUIET_MAX = 3;
+main().then(() => record(true)).catch(e => {
+  errCause = e.cause?.code || e.cause?.message || '';
+  console.error('✖ ' + e.message, errCause);
+  if (!isUnreachable(e)){ record(false, e.message); process.exit(1); }
+  let prev = {};
+  try{ prev = JSON.parse(fs.readFileSync(RUN_FILE, 'utf8')); }catch{}
+  const streak = prev.ok === false && prev.kind === 'unreachable' ? (prev.streak || 1) + 1 : 1;
+  record(false, e.message, {kind: 'unreachable', streak});
+  if (process.env.QUIET_UNREACHABLE === 'true' && streak < QUIET_MAX && !FIXTURES){
+    console.log(`::warning::氣象署暫時連不上（連續第 ${streak} 次），這次略過、不寄信；連續 ${QUIET_MAX} 次才寄通知信。`);
+    if (process.env.GITHUB_OUTPUT) fs.appendFileSync(process.env.GITHUB_OUTPUT, 'skip=true\n');
+    process.exit(0);
+  }
+  if (streak >= QUIET_MAX) console.log(`::error::氣象署已連續 ${streak} 次連不上。`);
+  process.exit(1);
+});
