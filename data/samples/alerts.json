@@ -36,13 +36,6 @@
   "records": {
     "location": [
       {
-        "locationName": "高雄市",
-        "geocode": 64,
-        "hazardConditions": {
-          "hazards": []
-        }
-      },
-      {
         "locationName": "宜蘭縣",
         "geocode": 10002,
         "hazardConditions": {
@@ -56,6 +49,25 @@
               "validTime": {
                 "startTime": "2026-12-19 23:08:00",
                 "endTime": "2026-12-20 11:00:00"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "locationName": "雲林縣",
+        "geocode": 10009,
+        "hazardConditions": {
+          "hazards": [
+            {
+              "info": {
+                "language": "zh-TW",
+                "phenomena": "陸上強風",
+                "significance": "特報"
+              },
+              "validTime": {
+                "startTime": "2026-12-19 23:03:00",
+                "endTime": "2026-12-20 23:00:00"
               }
             }
           ]
