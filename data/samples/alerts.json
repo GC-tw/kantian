@@ -36,15 +36,8 @@
   "records": {
     "location": [
       {
-        "locationName": "高雄市",
-        "geocode": 64,
-        "hazardConditions": {
-          "hazards": []
-        }
-      },
-      {
-        "locationName": "宜蘭縣",
-        "geocode": 10002,
+        "locationName": "苗栗縣",
+        "geocode": 10005,
         "hazardConditions": {
           "hazards": [
             {
@@ -54,8 +47,38 @@
                 "significance": "特報"
               },
               "validTime": {
-                "startTime": "2026-12-19 23:08:00",
-                "endTime": "2026-12-20 11:00:00"
+                "startTime": "2026-12-20 04:55:00",
+                "endTime": "2026-12-20 12:00:00"
+              }
+            },
+            {
+              "info": {
+                "language": "zh-TW",
+                "phenomena": "陸上強風",
+                "significance": "特報"
+              },
+              "validTime": {
+                "startTime": "2026-12-20 04:18:00",
+                "endTime": "2026-12-20 23:00:00"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "locationName": "嘉義縣",
+        "geocode": 10010,
+        "hazardConditions": {
+          "hazards": [
+            {
+              "info": {
+                "language": "zh-TW",
+                "phenomena": "陸上強風",
+                "significance": "特報"
+              },
+              "validTime": {
+                "startTime": "2026-12-20 04:18:00",
+                "endTime": "2026-12-20 23:00:00"
               }
             }
           ]
