@@ -36,38 +36,26 @@
   "records": {
     "location": [
       {
-        "locationName": "臺中市",
-        "geocode": 66,
+        "locationName": "高雄市",
+        "geocode": 64,
         "hazardConditions": {
-          "hazards": [
-            {
-              "info": {
-                "language": "zh-TW",
-                "phenomena": "陸上強風",
-                "significance": "特報"
-              },
-              "validTime": {
-                "startTime": "2026-12-18 23:00:00",
-                "endTime": "2026-12-19 23:00:00"
-              }
-            }
-          ]
+          "hazards": []
         }
       },
       {
-        "locationName": "彰化縣",
-        "geocode": 10007,
+        "locationName": "宜蘭縣",
+        "geocode": 10002,
         "hazardConditions": {
           "hazards": [
             {
               "info": {
                 "language": "zh-TW",
-                "phenomena": "陸上強風",
+                "phenomena": "大雨",
                 "significance": "特報"
               },
               "validTime": {
-                "startTime": "2026-12-18 23:00:00",
-                "endTime": "2026-12-19 23:00:00"
+                "startTime": "2026-12-19 23:08:00",
+                "endTime": "2026-12-20 11:00:00"
               }
             }
           ]
