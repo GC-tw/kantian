@@ -36,29 +36,28 @@
   "records": {
     "location": [
       {
-        "locationName": "屏東縣",
-        "geocode": 10013,
+        "locationName": "南投縣",
+        "geocode": 10008,
+        "hazardConditions": {
+          "hazards": []
+        }
+      },
+      {
+        "locationName": "新北市",
+        "geocode": 65,
         "hazardConditions": {
           "hazards": [
             {
               "info": {
                 "language": "zh-TW",
-                "phenomena": "陸上強風",
+                "phenomena": "大雨",
                 "significance": "特報"
               },
               "validTime": {
-                "startTime": "2026-12-20 04:18:00",
-                "endTime": "2026-12-20 23:00:00"
+                "startTime": "2026-12-20 07:47:00",
+                "endTime": "2026-12-20 12:00:00"
               }
-            }
-          ]
-        }
-      },
-      {
-        "locationName": "臺南市",
-        "geocode": 67,
-        "hazardConditions": {
-          "hazards": [
+            },
             {
               "info": {
                 "language": "zh-TW",
