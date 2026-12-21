@@ -36,27 +36,15 @@
   "records": {
     "location": [
       {
-        "locationName": "新北市",
-        "geocode": 65,
+        "locationName": "臺南市",
+        "geocode": 67,
         "hazardConditions": {
-          "hazards": [
-            {
-              "info": {
-                "language": "zh-TW",
-                "phenomena": "陸上強風",
-                "significance": "特報"
-              },
-              "validTime": {
-                "startTime": "2026-12-21 04:30:00",
-                "endTime": "2026-12-21 23:00:00"
-              }
-            }
-          ]
+          "hazards": []
         }
       },
       {
-        "locationName": "臺中市",
-        "geocode": 66,
+        "locationName": "連江縣",
+        "geocode": 9007,
         "hazardConditions": {
           "hazards": [
             {
@@ -66,8 +54,8 @@
                 "significance": "特報"
               },
               "validTime": {
-                "startTime": "2026-12-21 04:30:00",
-                "endTime": "2026-12-21 23:00:00"
+                "startTime": "2026-12-21 10:29:00",
+                "endTime": "2026-12-22 23:00:00"
               }
             }
           ]
