@@ -36,27 +36,15 @@
   "records": {
     "location": [
       {
-        "locationName": "屏東縣",
-        "geocode": 10013,
+        "locationName": "新北市",
+        "geocode": 65,
         "hazardConditions": {
-          "hazards": [
-            {
-              "info": {
-                "language": "zh-TW",
-                "phenomena": "陸上強風",
-                "significance": "特報"
-              },
-              "validTime": {
-                "startTime": "2026-12-23 10:26:00",
-                "endTime": "2026-12-24 22:00:00"
-              }
-            }
-          ]
+          "hazards": []
         }
       },
       {
-        "locationName": "臺北市",
-        "geocode": 63,
+        "locationName": "雲林縣",
+        "geocode": 10009,
         "hazardConditions": {
           "hazards": []
         }
