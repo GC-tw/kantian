@@ -36,27 +36,15 @@
   "records": {
     "location": [
       {
-        "locationName": "基隆市",
-        "geocode": 10017,
+        "locationName": "高雄市",
+        "geocode": 64,
         "hazardConditions": {
-          "hazards": [
-            {
-              "info": {
-                "language": "zh-TW",
-                "phenomena": "陸上強風",
-                "significance": "特報"
-              },
-              "validTime": {
-                "startTime": "2026-12-25 22:22:00",
-                "endTime": "2026-12-26 23:00:00"
-              }
-            }
-          ]
+          "hazards": []
         }
       },
       {
-        "locationName": "嘉義市",
-        "geocode": 10020,
+        "locationName": "南投縣",
+        "geocode": 10008,
         "hazardConditions": {
           "hazards": []
         }
