@@ -36,8 +36,15 @@
   "records": {
     "location": [
       {
-        "locationName": "臺南市",
-        "geocode": 67,
+        "locationName": "宜蘭縣",
+        "geocode": 10002,
+        "hazardConditions": {
+          "hazards": []
+        }
+      },
+      {
+        "locationName": "臺東縣",
+        "geocode": 10014,
         "hazardConditions": {
           "hazards": [
             {
@@ -52,13 +59,6 @@
               }
             }
           ]
-        }
-      },
-      {
-        "locationName": "高雄市",
-        "geocode": 64,
-        "hazardConditions": {
-          "hazards": []
         }
       }
     ]
