@@ -36,27 +36,15 @@
   "records": {
     "location": [
       {
-        "locationName": "彰化縣",
-        "geocode": 10007,
+        "locationName": "新竹市",
+        "geocode": 10018,
         "hazardConditions": {
-          "hazards": [
-            {
-              "info": {
-                "language": "zh-TW",
-                "phenomena": "陸上強風",
-                "significance": "特報"
-              },
-              "validTime": {
-                "startTime": "2026-12-27 16:23:00",
-                "endTime": "2026-12-28 23:00:00"
-              }
-            }
-          ]
+          "hazards": []
         }
       },
       {
-        "locationName": "新竹縣",
-        "geocode": 10004,
+        "locationName": "桃園市",
+        "geocode": 68,
         "hazardConditions": {
           "hazards": []
         }
