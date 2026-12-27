@@ -36,15 +36,8 @@
   "records": {
     "location": [
       {
-        "locationName": "金門縣",
-        "geocode": 9020,
-        "hazardConditions": {
-          "hazards": []
-        }
-      },
-      {
-        "locationName": "臺東縣",
-        "geocode": 10014,
+        "locationName": "彰化縣",
+        "geocode": 10007,
         "hazardConditions": {
           "hazards": [
             {
@@ -54,11 +47,18 @@
                 "significance": "特報"
               },
               "validTime": {
-                "startTime": "2026-12-27 10:22:00",
+                "startTime": "2026-12-27 16:23:00",
                 "endTime": "2026-12-28 23:00:00"
               }
             }
           ]
+        }
+      },
+      {
+        "locationName": "新竹縣",
+        "geocode": 10004,
+        "hazardConditions": {
+          "hazards": []
         }
       }
     ]
