@@ -76,7 +76,7 @@ header.top.s-on .row1 .tools{width:min(340px,40%)}
 .cd-h{font-size:16.5px;gap:8px;color:var(--accent)}
 .cd-h svg{width:20px;height:20px}
 .cd-s{align-self:stretch;display:grid;grid-template-columns:1fr 1fr;gap:5px 14px;font-size:14px;white-space:nowrap}
-@media (min-width:641px){.cd-s{grid-template-columns:repeat(4,auto);justify-content:start;gap:0 22px}}
+@media (min-width:641px){.cd-s{grid-template-columns:repeat(5,auto);justify-content:start;gap:0 22px}}
 @media (max-width:380px){.cond{padding-left:12px;padding-right:34px}.cond::after{right:13px}.cd-s{gap:5px 10px;font-size:13.5px}}
 /* 篩選：平常收起，按「篩選」才打開（電腦版在頁面中展開，手機版從底部滑出） */
 #q:not(.open){display:none}
@@ -479,7 +479,7 @@ body{overflow-x:clip}
 
   <!-- 條件列（2026-10-21 使用者決定）：先設定條件、再看天氣好的山。條件直接顯示，點任一項打開篩選面板；取代原本的「篩選」按鈕 -->
   <div class="cond-wrap find-only find-x">
-    <button type="button" class="cond" id="cond" aria-controls="q" aria-expanded="false"><span class="cd-h"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>設定篩選條件</span><span class="cd-s"><span>登山時段 <b id="c-slots"></b></span><span>地點 <b id="c-county"></b></span><span>類別 <b id="c-cat"></b></span><span>標高 <b id="c-ht"></b></span></span></button>
+    <button type="button" class="cond" id="cond" aria-controls="q" aria-expanded="false"><span class="cd-h"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>設定篩選條件</span><span class="cd-s"><span>登山時段 <b id="c-slots"></b></span><span>地點 <b id="c-county"></b></span><span>類別 <b id="c-cat"></b></span><span>標高 <b id="c-ht"></b></span><span>證件 <b id="c-permit"></b></span></span></button>
     <!-- 篩選面板：點條件列打開；電腦版在條件列下方展開，手機版由底部滑出（2026-10-21 條件列取代「篩選」按鈕） -->
     <form class="panel-search" id="q" autocomplete="off" aria-label="篩選">
       <div class="sheet-head"><span class="sh-l"><b>設定篩選條件</b><button type="button" class="chip reset" id="filter-reset">恢復預設條件</button></span><button type="button" class="btn" id="filter-done">完成</button></div>
@@ -495,6 +495,11 @@ body{overflow-x:clip}
         <button type="button" class="chip" aria-pressed="false" data-ht="1">1,000–2,000 m</button>
         <button type="button" class="chip" aria-pressed="false" data-ht="2">2,000–3,000 m</button>
         <button type="button" class="chip" aria-pressed="false" data-ht="3">3,000 m 以上</button></div></div>
+      <div class="field wide"><span class="lab">證件（兩項都選＝兩種都不需要）</span><div class="chips" id="f-permit">
+        <button type="button" class="chip reset" id="permit-all" aria-pressed="true">全部</button>
+        <button type="button" class="chip" aria-pressed="false" data-pm="r">免入山證</button>
+        <button type="button" class="chip" aria-pressed="false" data-pm="k">免入園證</button></div>
+        <span class="lab">依 2026 年 12 月查到的規定整理，還不確定的山不列入。出發前請向警政署、國家公園確認。</span></div>
       <div class="field wide"><span class="lab">地點（縣市，可多選，未選＝全部）</span><div class="chips" id="f-county"></div></div>
     </form>
   </div>

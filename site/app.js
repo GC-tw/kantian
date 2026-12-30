@@ -134,12 +134,15 @@ const MOUNTAINS = M.map(m => {
 
 // ---------- 狀態 ----------
 // 篩選條件會記住（2026-10-20 使用者決定）：使用者沒改就維持上次設定，重新整理也一樣；讀到不合法的值就略過
+const PERMITS = {r:'免入山證', k:'免入園證'};                // 2026-12-30：兩個都選＝兩種證件都不需要；「待確認」的山當成需要（site/permits.json）
+const permitOK = (m, set = state.permits) => ![...set].some(v => (m.np || '').includes(v));
 function loadFilters(){
   const f = (v => v && typeof v === 'object' ? v : {})(store.get('filters'));
   const ok = (a, test) => new Set(Array.isArray(a) ? a.filter(test) : []);
   return {cats: ok(f.cats, v => ['百岳','小百岳','其他山岳'].includes(v)),
     counties: ok(f.counties, v => typeof v === 'string' && M.some(m => m.co.split('、').includes(v))),
-    hts: ok(f.hts, v => [0,1,2,3].includes(v))};
+    hts: ok(f.hts, v => [0,1,2,3].includes(v)),
+    permits: ok(f.permits, v => PERMITS[v])};
 }
 const state = {
   mode: (m => MODES[m] ? m : 'today')(store.get('mode')),
@@ -149,7 +152,7 @@ const state = {
 
   ...loadFilters()
 };
-const saveFilters = () => { store.set('hike18', [...state.slots]); store.set('filters', {cats:[...state.cats], counties:[...state.counties], hts:[...state.hts]}); };
+const saveFilters = () => { store.set('hike18', [...state.slots]); store.set('filters', {cats:[...state.cats], counties:[...state.counties], hts:[...state.hts], permits:[...state.permits]}); };
 const favs = new Set((a => Array.isArray(a) ? a : [])(store.get('favs')));
 let cols = [], all = [], rows = [], favRows = [], byKey = new Map();
 let evalStamp = '', dataStamp = '';
@@ -249,6 +252,7 @@ function applyFilters(){                                    // 篩選不需重�
   rows = all.filter(r => (!state.cats.size || state.cats.has(r.m.c))
     && (!state.counties.size || r.counties.some(c => state.counties.has(c)))
     && (!state.hts.size || state.hts.has(r.ht))
+    && permitOK(r.m)
     && (!q || r.search.includes(q))
     && (!state.nocd || state.mode === 'week' || !!q || (!r.nd && !r.cd)));   // 排除有 C、D（2026-10-25）：一週不提供；搜尋時不套用；完全沒資料的山也不列
   favRows = all.filter(r => favs.has(r.k));
@@ -300,7 +304,8 @@ function condText(){
   $('c-county').textContent = many(state.counties, '縣市');
   $('c-cat').textContent = many(state.cats, '類');
   $('c-ht').textContent = many(state.hts, '級', i => HT_SHORT[i]);
-  [['c-slots', !sameSet(state.slots, DEF_SLOTS)], ['c-county', state.counties.size], ['c-cat', state.cats.size], ['c-ht', state.hts.size]]
+  $('c-permit').textContent = many(state.permits, '', v => PERMITS[v]).replace(/^2 $/, '入山、入園皆免');
+  [['c-slots', !sameSet(state.slots, DEF_SLOTS)], ['c-county', state.counties.size], ['c-cat', state.cats.size], ['c-ht', state.hts.size], ['c-permit', state.permits.size]]
     .forEach(([id, on]) => $(id).parentNode.classList.toggle('on', !!on));
   $('f-nocd').closest('.nod').hidden = state.mode === 'week';   // 一週不顯示開關
   $('f-nocd').checked = state.nocd;
@@ -549,11 +554,17 @@ function lockChips(){
     {box:'f-county', attr:'data-co', set:state.counties, parse:v => v, has:(x, v) => x.counties.includes(v)},
     {box:'f-ht', attr:'data-ht', set:state.hts, parse:Number, has:(x, v) => x.ht === v}];
   G.forEach(g => {
-    const pool = MOUNTAINS.filter(x => G.every(o => o === g || !o.set.size || [...o.set].some(v => o.has(x, v))));
+    const pool = MOUNTAINS.filter(x => G.every(o => o === g || !o.set.size || [...o.set].some(v => o.has(x, v))) && permitOK(x.m));
     $(g.box).querySelectorAll(`[${g.attr}]`).forEach(b => {
       const v = g.parse(b.getAttribute(g.attr)), off = !g.set.has(v) && !pool.some(x => g.has(x, v));
       b.disabled = off; b.title = off ? '和目前其他篩選條件組合起來沒有山' : '';
     });
+  });
+  // 證件（2026-12-30）：兩項同時成立才算，所以把目前已選的一起算進去
+  $('f-permit').querySelectorAll('[data-pm]').forEach(b => {
+    const v = b.dataset.pm, want = new Set([...state.permits, v]);
+    const off = !state.permits.has(v) && !MOUNTAINS.some(x => G.every(o => !o.set.size || [...o.set].some(w => o.has(x, w))) && permitOK(x.m, want));
+    b.disabled = off; b.title = off ? '和目前其他篩選條件組合起來沒有山' : '';
   });
 }
 const sameSet = (set, arr) => set.size === arr.length && arr.every(x => set.has(x));
@@ -566,22 +577,23 @@ const sameSet = (set, arr) => set.size === arr.length && arr.every(x => set.has(
 
   // 篩選面板裡的選擇先記下，按「完成」（或關閉面板）時才一次重新計算、排序，並回到列表最上面
   let pending = false;
-  const isDef = () => !state.cats.size && !state.counties.size && !state.hts.size && sameSet(state.slots, DEF_SLOTS);
+  const isDef = () => !state.cats.size && !state.counties.size && !state.hts.size && !state.permits.size && sameSet(state.slots, DEF_SLOTS);
   // 「完成」按鈕寫出符合條件的座數（2026-10-21 設計檢查），按之前就知道結果有幾座
   const matchN = () => { const q = norm(state.name); return MOUNTAINS.filter(r => (!state.cats.size || state.cats.has(r.m.c))
-    && (!state.counties.size || r.counties.some(c => state.counties.has(c))) && (!state.hts.size || state.hts.has(r.ht)) && (!q || r.search.includes(q))).length; };
+    && (!state.counties.size || r.counties.some(c => state.counties.has(c))) && (!state.hts.size || state.hts.has(r.ht)) && permitOK(r.m) && (!q || r.search.includes(q))).length; };
   const syncReset = () => { $('filter-reset').disabled = isDef(); const n = matchN(); $('filter-done').textContent = n ? `顯示 ${n} 座` : '沒有符合的山'; };
   const onPick = () => { pending = true; lockChips(); syncReset(); };
   const syncs = [chipGroup($('f-county'), 'data-co', state.counties, {allId:'c-all', onChange: onPick}),
     chipGroup($('f-cat'), 'data-c', state.cats, {allId:'cat-all', onChange: onPick}),
-    chipGroup($('f-ht'), 'data-ht', state.hts, {allId:'ht-all', parse: Number, onChange: onPick})];
+    chipGroup($('f-ht'), 'data-ht', state.hts, {allId:'ht-all', parse: Number, onChange: onPick}),
+    chipGroup($('f-permit'), 'data-pm', state.permits, {allId:'permit-all', onChange: onPick})];
   // 開始搜尋（搜尋框從空白變成有字）時，類別、標高、縣市篩選回到預設（全部）並記住；登山時段不變（2026-10-20 使用者決定）
-  const resetForSearch = () => { if (!state.cats.size && !state.counties.size && !state.hts.size) return;
-    state.cats.clear(); state.counties.clear(); state.hts.clear(); syncs.forEach(f => f()); lockChips(); saveFilters(); syncReset(); };
+  const resetForSearch = () => { if (!state.cats.size && !state.counties.size && !state.hts.size && !state.permits.size) return;
+    state.cats.clear(); state.counties.clear(); state.hts.clear(); state.permits.clear(); syncs.forEach(f => f()); lockChips(); saveFilters(); syncReset(); };
   const syncSlots = chipGroup($('f-slots'), 'data-h', state.slots, {parse: Number, keepOne: true, onChange: onPick});
   // 「恢復預設條件」（2026-10-21）：登山時段回到 06–18，類別、標高、縣市回到全部；和其他選項一樣按「完成」才套用
   $('filter-reset').onclick = () => { if (isDef()) return;
-    state.cats.clear(); state.counties.clear(); state.hts.clear(); state.slots.clear(); DEF_SLOTS.forEach(h => state.slots.add(h));
+    state.cats.clear(); state.counties.clear(); state.hts.clear(); state.permits.clear(); state.slots.clear(); DEF_SLOTS.forEach(h => state.slots.add(h));
     syncs.forEach(f => f()); syncSlots(); onPick(); };
   lockChips(); saveFilters(); syncReset();
 

@@ -9,7 +9,18 @@ const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 const mountains = JSON.parse(read('data/mountains.json'));
 import {BF} from '../site/beaufort.mjs';
 // 網頁只放用得到的欄位：cn（氣象署原始名稱，只給 fetch.mjs 比對用）不放；空白的鄉鎮、備註、別名，以及和山名相同的預報點名稱也省略
+// 入山證、入園證（2026-12-30）：np 記「需要或待確認」的證件，r 入山證、k 入園證；都不需要就省略
+const permits = JSON.parse(read('site/permits.json'));
+const permitKeys = t => new Set(Object.values(permits[t]).flat());
+const NP = [['r', permitKeys('入山證')], ['k', permitKeys('入園證')]];
+{ // 名單的「類別編號 山名」要和山岳資料一致，避免編號改了卻對錯山
+  const known = new Set(mountains.map(m => `${m.c}${m.no} ${m.n}`));
+  const bad = NP.flatMap(([, s]) => [...s]).filter(k => !known.has(k));
+  if (bad.length) throw new Error('site/permits.json 有對不到的山：' + bad.join('、'));
+}
 const slim = mountains.map(({cn, ...m}) => {
+  const np = NP.filter(([, s]) => s.has(`${m.c}${m.no} ${m.n}`)).map(([c]) => c).join('');
+  if (np) m.np = np;
   if (m.pt === m.n) delete m.pt;
   if (!m.tw?.length) delete m.tw;
   if (!m.note) delete m.note;

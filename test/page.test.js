@@ -111,6 +111,17 @@ let fails = 0; const ok = (c, m) => { console.log((c ? '✓ ' : '✗ ') + m); if
     ok(![...d.querySelectorAll('#f-cat .chip, #f-ht .chip, #f-county .chip')].some(b => b.disabled), '防呆：全部取消後所有選項恢復可選');
     w.eval('saveFilters()');
   }
+  { // 證件篩選（2026-12-30）：免入山證、免入園證；兩項都選＝兩種都不需要
+    const pm = v => d.querySelector(`#f-permit [data-pm="${v}"]`), has = n => w.eval(`rows.some(r => r.m.n === '${n}')`);
+    click(w, pm('r')); w.eval('refilter()');
+    ok(has('雪山') && !has('玉山') && !has('尾寮山') && !has('藤枝山'), '免入山證：有雪山，沒有玉山、尾寮山，待確認的藤枝山也不列');
+    click(w, pm('k')); w.eval('refilter()');
+    ok(has('合歡主峰') && has('七星山') && !has('雪山') && !has('郡大山') && w.eval('rows.every(r => !r.m.np)'), '兩項都選：有合歡主峰、七星山，沒有雪山（要入園證）、郡大山（要入山證）');
+    ok(d.getElementById('filter-done').textContent === `顯示 ${w.eval('rows.length')} 座` && d.getElementById('c-permit').textContent === '入山、入園皆免', '證件篩選：按鈕座數與條件列文字正確');
+    w.eval('saveFilters()'); ok(JSON.parse(w.localStorage.getItem('filters')).permits.length === 2, '證件篩選會記住');
+    click(w, d.getElementById('permit-all')); w.eval('refilter(); saveFilters()');
+    ok(w.eval('rows.length') === 235, '證件選「全部」時恢復 235 座');
+  }
   { // 開始搜尋時，類別、標高、縣市篩選回到預設並記住；登山時段不變
     click(w, d.querySelector('#f-cat [data-c="小百岳"]')); click(w, d.querySelector('#f-slots [data-h="18"]'));
     w.eval('saveFilters()');
