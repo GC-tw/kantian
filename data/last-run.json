@@ -1,5 +1,5 @@
 {
-  "time": "2026-12-29T23:08:27.600Z",
+  "time": "2026-12-30T00:08:35.901Z",
   "ok": true,
   "error": null,
   "cause": null,
@@ -133,15 +133,7 @@
     "points": 246,
     "h3": 246,
     "week": 246,
-    "alerts": [
-      {
-        "county": "新北市",
-        "type": "大雨特報",
-        "lv": 2,
-        "start": 1798554420000,
-        "end": 1798599600000
-      }
-    ],
+    "alerts": [],
     "datasets": {
       "mountain-h3": {
         "id": "F-B0053-035",
