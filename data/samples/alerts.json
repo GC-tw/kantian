@@ -36,27 +36,15 @@
   "records": {
     "location": [
       {
-        "locationName": "連江縣",
-        "geocode": 9007,
+        "locationName": "金門縣",
+        "geocode": 9020,
         "hazardConditions": {
-          "hazards": [
-            {
-              "info": {
-                "language": "zh-TW",
-                "phenomena": "陸上強風",
-                "significance": "特報"
-              },
-              "validTime": {
-                "startTime": "2027-01-01 11:00:00",
-                "endTime": "2027-01-02 23:00:00"
-              }
-            }
-          ]
+          "hazards": []
         }
       },
       {
-        "locationName": "宜蘭縣",
-        "geocode": 10002,
+        "locationName": "桃園市",
+        "geocode": 68,
         "hazardConditions": {
           "hazards": []
         }
