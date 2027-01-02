@@ -36,27 +36,15 @@
   "records": {
     "location": [
       {
-        "locationName": "雲林縣",
-        "geocode": 10009,
+        "locationName": "高雄市",
+        "geocode": 64,
         "hazardConditions": {
-          "hazards": [
-            {
-              "info": {
-                "language": "zh-TW",
-                "phenomena": "陸上強風",
-                "significance": "特報"
-              },
-              "validTime": {
-                "startTime": "2027-01-02 04:26:00",
-                "endTime": "2027-01-02 23:00:00"
-              }
-            }
-          ]
+          "hazards": []
         }
       },
       {
-        "locationName": "新竹市",
-        "geocode": 10018,
+        "locationName": "新竹縣",
+        "geocode": 10004,
         "hazardConditions": {
           "hazards": []
         }
