@@ -36,17 +36,41 @@
   "records": {
     "location": [
       {
-        "locationName": "高雄市",
-        "geocode": 64,
+        "locationName": "彰化縣",
+        "geocode": 10007,
         "hazardConditions": {
-          "hazards": []
+          "hazards": [
+            {
+              "info": {
+                "language": "zh-TW",
+                "phenomena": "陸上強風",
+                "significance": "特報"
+              },
+              "validTime": {
+                "startTime": "2027-01-02 16:29:00",
+                "endTime": "2027-01-03 23:00:00"
+              }
+            }
+          ]
         }
       },
       {
-        "locationName": "新竹縣",
-        "geocode": 10004,
+        "locationName": "屏東縣",
+        "geocode": 10013,
         "hazardConditions": {
-          "hazards": []
+          "hazards": [
+            {
+              "info": {
+                "language": "zh-TW",
+                "phenomena": "陸上強風",
+                "significance": "特報"
+              },
+              "validTime": {
+                "startTime": "2027-01-02 16:29:00",
+                "endTime": "2027-01-03 23:00:00"
+              }
+            }
+          ]
         }
       }
     ]
